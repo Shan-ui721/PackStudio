@@ -1,0 +1,918 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MC 资源包工坊</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+:root{
+  --bg:#0d1014; --panel:#161a21; --panel2:#1c212a; --line:#2a313d;
+  --tx:#e6ecf5; --tx2:#8b97a8; --tx3:#5b6675;
+  --green:#5be08a; --green-d:#2fa863; --cyan:#4dd8e6; --gold:#ffc94d; --red:#ff6b7a;
+  --pixel:2px;
+}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Microsoft YaHei",sans-serif;
+  background:var(--bg); color:var(--tx); line-height:1.6;
+  padding:0 0 calc(40px + env(safe-area-inset-bottom));
+  background-image:
+    linear-gradient(rgba(91,224,138,.03) 1px,transparent 1px),
+    linear-gradient(90deg,rgba(91,224,138,.03) 1px,transparent 1px);
+  background-size:24px 24px;
+}
+.wrap{max-width:720px;margin:0 auto;padding:0 16px}
+header{padding:26px 0 18px;text-align:center}
+.logo{font-size:34px;line-height:1;margin-bottom:8px}
+h1{font-size:21px;font-weight:800;letter-spacing:-.3px}
+h1 em{font-style:normal;color:var(--green)}
+.sub{font-size:12px;color:var(--tx3);margin-top:5px;letter-spacing:.5px}
+
+.card{
+  background:var(--panel); border:1px solid var(--line); border-radius:14px;
+  padding:18px; margin-bottom:14px; position:relative;
+}
+.card::before{
+  content:""; position:absolute; left:0; top:14px; bottom:14px; width:3px;
+  background:var(--green); border-radius:0 3px 3px 0; opacity:.8;
+}
+.step{display:flex;align-items:center;gap:9px;margin-bottom:14px}
+.num{
+  width:24px;height:24px;border-radius:7px;display:grid;place-items:center;
+  background:rgba(91,224,138,.14); color:var(--green); font-size:12px; font-weight:800;
+  border:1px solid rgba(91,224,138,.3); flex-shrink:0;
+}
+.step h2{font-size:14.5px;font-weight:800}
+.step .hint{font-size:11px;color:var(--tx3);margin-left:auto}
+
+/* 上传区 */
+.drop{
+  border:2px dashed var(--line); border-radius:12px; padding:30px 16px; text-align:center;
+  cursor:pointer; transition:.2s; background:var(--panel2);
+}
+.drop:hover{border-color:var(--green);background:rgba(91,224,138,.05)}
+.drop .ic{font-size:32px;margin-bottom:8px;opacity:.7}
+.drop b{display:block;font-size:13.5px;margin-bottom:4px}
+.drop span{font-size:11.5px;color:var(--tx3)}
+.drop.has{border-style:solid;border-color:var(--green-d);padding:12px}
+
+.imgrow{display:flex;gap:14px;align-items:center}
+.thumb{
+  width:76px;height:76px;border-radius:10px;background:var(--panel2);
+  border:1px solid var(--line); object-fit:contain; image-rendering:pixelated; flex-shrink:0;
+}
+.imgmeta{flex:1;min-width:0}
+.imgmeta .fn{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.imgmeta .sz{font-size:11px;color:var(--tx3);margin-top:2px}
+.repick{
+  font-size:11px;padding:6px 12px;border-radius:8px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--tx2);cursor:pointer;margin-top:8px;font-family:inherit;
+}
+.repick:hover{color:var(--tx);border-color:var(--tx3)}
+
+/* 选择器 */
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+@media(max-width:420px){.grid2{grid-template-columns:1fr}}
+.field label{display:block;font-size:11px;font-weight:700;color:var(--tx3);margin-bottom:6px;letter-spacing:.3px}
+select,input[type=text],textarea{
+  width:100%;padding:11px 12px;border-radius:10px;border:1px solid var(--line);
+  background:var(--panel2);color:var(--tx);font-size:13.5px;outline:none;font-family:inherit;
+  transition:.18s;
+}
+select:focus,input:focus,textarea:focus{border-color:var(--green);background:var(--panel)}
+textarea{resize:vertical;min-height:60px;line-height:1.6}
+.seg{display:flex;gap:6px;background:var(--panel2);padding:3px;border-radius:10px;border:1px solid var(--line)}
+.seg button{
+  flex:1;padding:8px;border:0;border-radius:7px;background:transparent;
+  color:var(--tx2);font-size:12px;font-weight:700;cursor:pointer;font-family:inherit;transition:.18s;
+}
+.seg button.on{background:var(--green);color:#0d1014}
+
+/* 预览 */
+.preview{display:flex;gap:18px;align-items:center;justify-content:center;
+  padding:20px;background:var(--panel2);border-radius:12px;border:1px solid var(--line)}
+.pv-label{font-size:10px;color:var(--tx3);text-align:center;margin-top:7px;letter-spacing:.5px}
+.pix{
+  width:96px;height:96px;image-rendering:pixelated;
+  border-radius:6px;background:#000;
+}
+/* 伪3D方块 */
+.cube{width:80px;height:80px;position:relative;transform-style:preserve-3d;
+  transform:rotateX(-22deg) rotateY(-38deg);transition:transform .1s}
+.cube div{position:absolute;inset:0;background-size:100% 100%;image-rendering:pixelated;backface-visibility:hidden}
+.cube .top{transform:rotateX(90deg) translateZ(40px)}
+.cube .front{transform:translateZ(40px)}
+.cube .right{transform:rotateY(90deg) translateZ(40px)}
+.cube-stage{width:80px;height:80px;display:grid;place-items:center;perspective:400px}
+
+/* 按钮 */
+.btn-main{
+  width:100%;padding:16px;border:0;border-radius:12px;cursor:pointer;
+  font-size:15px;font-weight:800;font-family:inherit;color:#0d1014;
+  background:linear-gradient(135deg,var(--green),#3ecf9a);
+  box-shadow:0 8px 24px rgba(91,224,138,.28);transition:.18s;
+}
+.btn-main:hover{transform:translateY(-1px);box-shadow:0 10px 28px rgba(91,224,138,.36)}
+.btn-main:active{transform:scale(.99)}
+.btn-main:disabled{opacity:.4;cursor:not-allowed;transform:none;box-shadow:none}
+.btn-sub{
+  width:100%;padding:13px;border:1px solid var(--line);border-radius:11px;cursor:pointer;
+  font-size:13px;font-weight:700;font-family:inherit;color:var(--tx2);background:var(--panel2);
+  transition:.18s;
+}
+.btn-sub:hover{color:var(--tx);border-color:var(--green)}
+
+/* 进度 */
+.progress{display:none;margin-top:4px}
+.progress.on{display:block}
+.pbar{height:9px;background:var(--panel2);border-radius:9px;overflow:hidden;border:1px solid var(--line)}
+.pbar i{display:block;height:100%;width:0%;
+  background:linear-gradient(90deg,var(--green-d),var(--green));
+  transition:width .35s ease;border-radius:9px}
+.pinfo{display:flex;justify-content:space-between;font-size:11.5px;color:var(--tx3);margin-top:7px}
+.pinfo b{color:var(--green);font-weight:700}
+
+/* 结果 */
+.result{display:none;margin-top:14px;padding:16px;border-radius:12px;
+  background:rgba(91,224,138,.07);border:1px solid rgba(91,224,138,.3)}
+.result.on{display:block}
+.result h3{font-size:13.5px;font-weight:800;color:var(--green);margin-bottom:6px}
+.result p{font-size:11.5px;color:var(--tx2);line-height:1.7;margin-bottom:12px}
+.dl{display:flex;gap:9px;flex-wrap:wrap}
+.dl a{
+  flex:1;min-width:130px;padding:12px;border-radius:10px;text-decoration:none;
+  text-align:center;font-size:12.5px;font-weight:700;
+  background:var(--green);color:#0d1014;transition:.18s;
+}
+.dl a:hover{filter:brightness(1.08)}
+.dl a.alt{background:var(--panel2);color:var(--tx2);border:1px solid var(--line)}
+.dl a.alt:hover{color:var(--tx);border-color:var(--green)}
+
+/* 成就开关 */
+.toggle-row{display:flex;align-items:center;gap:10px;padding:11px 13px;border-radius:11px;
+  background:var(--panel2);border:1px solid var(--line);margin-bottom:12px;cursor:pointer}
+.toggle-row .sw{width:40px;height:23px;border-radius:23px;background:var(--line);
+  position:relative;transition:.22s;flex-shrink:0}
+.toggle-row .sw::after{content:"";position:absolute;width:17px;height:17px;border-radius:50%;
+  background:#7a8494;top:3px;left:3px;transition:.22s}
+.toggle-row.on .sw{background:var(--green)}
+.toggle-row.on .sw::after{left:20px;background:#0d1014}
+.toggle-row .tt{font-size:13px;font-weight:700}
+.toggle-row .td{font-size:10.5px;color:var(--tx3)}
+.adv-fields{display:none}
+.adv-fields.on{display:block}
+
+.note{
+  font-size:11px;color:var(--tx3);line-height:1.75;padding:11px 13px;
+  border-radius:10px;background:var(--panel2);border-left:2px solid var(--cyan);margin-top:12px;
+}
+.note b{color:var(--cyan)}
+.foot{text-align:center;font-size:10.5px;color:var(--tx3);margin-top:22px;line-height:1.9}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="logo">🧱</div>
+    <h1>MC <em>资源包工坊</em></h1>
+    <div class="sub">导入图片 → 选目标 → 打包下载</div>
+  </header>
+
+  <!-- 模式切换 -->
+  <div class="card" style="padding:14px 18px">
+    <div class="seg" id="modeSeg" style="margin-bottom:0">
+      <button class="on" data-mode="cover">覆盖原版贴图</button>
+      <button data-mode="newblock">做一个新方块</button>
+    </div>
+    <div class="note" id="modeNote" style="margin-top:12px">
+      <b>覆盖模式：</b>把原版某个方块/物品的贴图换掉，只生成资源包。Java 和基岩都能用。
+    </div>
+  </div>
+
+  <!-- 1 图片 -->
+  <div class="card">
+    <div class="step"><div class="num">1</div><h2>选一张图片</h2><span class="hint" id="fps">16×16</span></div>
+    <div class="drop" id="drop" onclick="fileIn.click()">
+      <div class="ic">📁</div>
+      <b>点击选择图片</b>
+      <span>PNG / JPG，会缩成 16×16 像素</span>
+    </div>
+    <input type="file" id="fileIn" accept="image/*" style="display:none" onchange="onFile(event)">
+  </div>
+
+  <!-- 2 目标 -->
+  <div class="card">
+    <div class="step"><div class="num">2</div><h2 id="step2Title">让它变成什么</h2></div>
+
+    <!-- 新方块专属设置 -->
+    <div id="newBlockFields" style="display:none">
+      <div class="grid2" style="margin-bottom:10px">
+        <div class="field">
+          <label>方块内部 ID（英文小写）</label>
+          <input type="text" id="nbId" value="my_block" placeholder="my_block">
+        </div>
+        <div class="field">
+          <label>游戏里显示的名字</label>
+          <input type="text" id="nbName" value="我的方块" placeholder="我的方块">
+        </div>
+      </div>
+      <div class="grid2" style="margin-bottom:10px">
+        <div class="field">
+          <label>命名空间（可自定义）</label>
+          <input type="text" id="nbNs" value="myaddon" placeholder="myaddon">
+        </div>
+        <div class="field">
+          <label>创造模式分类</label>
+          <select id="nbCat">
+            <option value="construction">建筑</option>
+            <option value="nature">自然</option>
+            <option value="equipment">装备</option>
+            <option value="items">物品</option>
+          </select>
+        </div>
+      </div>
+      <div class="grid2" style="margin-bottom:10px">
+        <div class="field">
+          <label>挖掘耗时（秒）</label>
+          <input type="text" id="nbHard" value="1.5">
+        </div>
+        <div class="field">
+          <label>发光强度（0-15）</label>
+          <input type="text" id="nbLight" value="0">
+        </div>
+      </div>
+      <div class="note" style="margin-top:4px;margin-bottom:14px">
+        <b>新方块只能用于基岩版。</b>Java 版要加真方块必须写模组代码并编译，资源包做不到——这不是工具的限制，是游戏机制决定的。
+      </div>
+    </div>
+
+    <!-- 覆盖模式的目标选择 -->
+    <div id="coverFields">
+    <div class="field" style="margin-bottom:12px">
+      <label>目标方块 / 物品</label>
+      <select id="target" onchange="renderAll()"></select>
+    </div>
+    <div class="field">
+      <label>贴图像素尺寸</label>
+      <div class="seg" id="sizeSeg">
+        <button class="on" data-sz="16">16×16</button>
+        <button data-sz="32">32×32</button>
+        <button data-sz="64">64×64</button>
+      </div>
+    </div>
+    <div class="field" style="margin-top:12px">
+      <label>游戏版本（决定格式号，填错会提示不兼容）</label>
+      <select id="verSel">
+        <option value="26.4" selected>Java 26.4 / 26.4.1（最新）</option>
+        <option value="26.3">Java 26.3</option>
+        <option value="1.21.9">Java 1.21.9</option>
+        <option value="1.21.4">Java 1.21.4</option>
+        <option value="1.20.1">Java 1.20.1</option>
+      </select>
+    </div>
+    </div><!-- /coverFields -->
+    <div class="preview" style="margin-top:14px">
+      <div>
+        <canvas class="pix" id="pixCv" width="16" height="16"></canvas>
+        <div class="pv-label">贴图</div>
+      </div>
+      <div>
+        <div class="cube-stage"><div class="cube" id="cube">
+          <div class="top"></div><div class="front"></div><div class="right"></div>
+        </div></div>
+        <div class="pv-label">方块效果</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 3 成就 -->
+  <div class="card" id="advCard">
+    <div class="step"><div class="num">3</div><h2>加个自己的成就</h2><span class="hint">可选</span></div>
+    <div class="toggle-row" id="advTgl" onclick="toggleAdv()">
+      <div class="sw"></div>
+      <div><div class="tt">启用自定义成就</div><div class="td">生成一个数据包，进游戏就有你的成就</div></div>
+    </div>
+    <div class="adv-fields" id="advFields">
+      <div class="grid2" style="margin-bottom:10px">
+        <div class="field"><label>成就名称</label><input type="text" id="advName" placeholder="比如：第一次挖到钻石" value="我的第一个成就"></div>
+        <div class="field"><label>边框样式</label>
+          <select id="advFrame">
+            <option value="task">普通（方框）</option>
+            <option value="goal">目标（圆角）</option>
+            <option value="challenge">挑战（尖刺）</option>
+          </select>
+        </div>
+      </div>
+      <div class="field" style="margin-bottom:10px">
+        <label>描述</label>
+        <input type="text" id="advDesc" placeholder="比如：完成了一件了不起的事" value="这是我做的成就">
+      </div>
+      <div class="grid2">
+        <div class="field"><label>图标物品 ID</label><input type="text" id="advIcon" value="minecraft:diamond"></div>
+        <div class="field"><label>文件 ID（英文）</label><input type="text" id="advId" value="my_first_achievement"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 4 制作 -->
+  <div class="card">
+    <div class="step"><div class="num" id="step4Num">4</div><h2>开始制作</h2></div>
+    <button class="btn-main" id="goBtn" onclick="build()" disabled>⚙️ 生成资源包</button>
+
+    <div class="progress" id="prog">
+      <div class="pbar"><i id="pfill"></i></div>
+      <div class="pinfo"><span id="ptext">准备中…</span><b id="pnum">0%</b></div>
+    </div>
+
+    <div class="result" id="result">
+      <h3>✅ 生成完成</h3>
+      <p id="rtext"></p>
+      <div class="dl">
+        <a id="dlPack" href="#" download>⬇ 下载资源包</a>
+        <a id="dlData" class="alt" href="#" download style="display:none">⬇ 下载数据包（成就）</a>
+      </div>
+      <div class="note" id="howto"></div>
+    </div>
+  </div>
+
+  <div class="foot">
+    纯本地运行 · 不上传任何图片<br>
+    资源包放 resourcepacks／数据包放存档的 datapacks
+  </div>
+</div>
+
+<script>
+/* ==================== ZIP 打包（store 模式，无依赖） ==================== */
+const CRC_TABLE = (()=>{
+  const t = new Uint32Array(256);
+  for(let n=0;n<256;n++){
+    let c=n;
+    for(let k=0;k<8;k++) c = (c&1) ? (0xEDB88320 ^ (c>>>1)) : (c>>>1);
+    t[n]=c>>>0;
+  }
+  return t;
+})();
+function crc32(u8){
+  let c = 0xFFFFFFFF;
+  for(let i=0;i<u8.length;i++) c = CRC_TABLE[(c ^ u8[i]) & 0xFF] ^ (c >>> 8);
+  return (c ^ 0xFFFFFFFF) >>> 0;
+}
+function u16(v){ return [v & 255, (v>>>8) & 255]; }
+function u32(v){ return [v&255,(v>>>8)&255,(v>>>16)&255,(v>>>24)&255]; }
+
+function makeZip(files){
+  // files: [{name:string, data:Uint8Array}]
+  const enc = new TextEncoder();
+  const chunks = [];
+  const central = [];
+  let offset = 0;
+
+  files.forEach(f=>{
+    const nameBytes = enc.encode(f.name);
+    const data = f.data;
+    const crc = crc32(data);
+    const local = new Uint8Array([
+      ...u32(0x04034b50), ...u16(20), ...u16(0x0800), ...u16(0),
+      ...u16(0), ...u16(0), ...u32(crc), ...u32(data.length), ...u32(data.length),
+      ...u16(nameBytes.length), ...u16(0),
+      ...nameBytes
+    ]);
+    chunks.push(local, data);
+    central.push({
+      nameBytes, crc, size:data.length, offset
+    });
+    offset += local.length + data.length;
+  });
+
+  const cdStart = offset;
+  let cdSize = 0;
+  central.forEach(c=>{
+    const rec = new Uint8Array([
+      ...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(0x0800), ...u16(0),
+      ...u16(0), ...u16(0), ...u32(c.crc), ...u32(c.size), ...u32(c.size),
+      ...u16(c.nameBytes.length), ...u16(0), ...u16(0),
+      ...u16(0), ...u16(0), ...u32(0), ...u32(c.offset),
+      ...c.nameBytes
+    ]);
+    chunks.push(rec);
+    cdSize += rec.length;
+  });
+
+  const eocd = new Uint8Array([
+    ...u32(0x06054b50), ...u16(0), ...u16(0),
+    ...u16(central.length), ...u16(central.length),
+    ...u32(cdSize), ...u32(cdStart), ...u16(0)
+  ]);
+  chunks.push(eocd);
+
+  return new Blob(chunks, {type:'application/zip'});
+}
+
+/* ==================== 数据 ==================== */
+const TARGETS = [
+  {id:'stone', label:'石头', type:'block'},
+  {id:'cobblestone', label:'圆石', type:'block'},
+  {id:'dirt', label:'泥土', type:'block'},
+  {id:'sand', label:'沙子', type:'block'},
+  {id:'gravel', label:'沙砾', type:'block'},
+  {id:'oak_planks', label:'橡木木板', type:'block'},
+  {id:'bricks', label:'砖块', type:'block'},
+  {id:'glass', label:'玻璃', type:'block'},
+  {id:'obsidian', label:'黑曜石', type:'block'},
+  {id:'diamond_block', label:'钻石块', type:'block'},
+  {id:'gold_block', label:'金块', type:'block'},
+  {id:'iron_block', label:'铁块', type:'block'},
+  {id:'netherrack', label:'下界岩', type:'block'},
+  {id:'white_wool', label:'白色羊毛', type:'block'},
+  {id:'bookshelf', label:'书架', type:'block'},
+  {id:'diamond', label:'钻石', type:'item'},
+  {id:'apple', label:'苹果', type:'item'},
+  {id:'bread', label:'面包', type:'item'},
+  {id:'diamond_sword', label:'钻石剑', type:'item'},
+  {id:'iron_pickaxe', label:'铁镐', type:'item'},
+  {id:'golden_apple', label:'金苹果', type:'item'},
+];
+
+let imgEl = null;      // 原图 Image
+let imgFile = null;    // 原始 File
+let texSize = 16;
+let advOn = false;
+let packBlob = null, dataBlob = null;
+
+/* 各版本的格式号（res=资源包, data=数据包） */
+const PACK_FORMATS = {
+  '26.4':   { res: 104, data: 129, label: '26.4 / 26.4.1' },
+  '26.3':   { res: 103, data: 127, label: '26.3' },
+  '1.21.9': { res: 99,  data: 122, label: '1.21.9' },
+  '1.21.4': { res: 46,  data: 61,  label: '1.21.4' },
+  '1.20.1': { res: 15,  data: 15,  label: '1.20.1' },
+};
+
+/* 初始化下拉 */
+(function(){
+  const sel = document.getElementById('target');
+  const gb = document.createElement('optgroup'); gb.label='方块';
+  const gi = document.createElement('optgroup'); gi.label='物品';
+  TARGETS.forEach(t=>{
+    const o = document.createElement('option');
+    o.value = t.id; o.textContent = t.label;
+    (t.type==='block'?gb:gi).appendChild(o);
+  });
+  sel.appendChild(gb); sel.appendChild(gi);
+})();
+
+/* 分段选择 */
+document.getElementById('sizeSeg').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#sizeSeg button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  texSize = +b.dataset.sz;
+  document.getElementById('fps').textContent = texSize+'×'+texSize;
+  renderAll();
+});
+
+/* ==================== 图片处理 ==================== */
+function onFile(e){
+  const f = e.target.files[0];
+  if(!f) return;
+  if(!/^image\//.test(f.type)){ alert('请选择图片文件'); return; }
+  imgFile = f;
+  const url = URL.createObjectURL(f);
+  const im = new Image();
+  im.onload = ()=>{
+    imgEl = im;
+    // 更新上传区
+    const drop = document.getElementById('drop');
+    drop.classList.add('has');
+    drop.onclick = null;
+    drop.innerHTML = `
+      <div class="imgrow">
+        <img class="thumb" src="${url}" alt="">
+        <div class="imgmeta">
+          <div class="fn">${escapeHtml(f.name)}</div>
+          <div class="sz">${im.width}×${im.height} · ${(f.size/1024).toFixed(1)} KB</div>
+          <button class="repick" onclick="event.stopPropagation();fileIn.click()">换一张</button>
+        </div>
+      </div>`;
+    document.getElementById('goBtn').disabled = false;
+    renderAll();
+  };
+  im.onerror = ()=>{ alert('图片读取失败'); };
+  im.src = url;
+}
+
+function escapeHtml(s){ return String(s).replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+/* 画到指定尺寸的 canvas，返回 dataURL */
+function makeTexture(size){
+  if(!imgEl) return null;
+  const cv = document.createElement('canvas');
+  cv.width = size; cv.height = size;
+  const ctx = cv.getContext('2d');
+  ctx.imageSmoothingEnabled = false;
+  ctx.clearRect(0,0,size,size);
+  // 保持比例居中裁剪
+  const s = Math.min(imgEl.width, imgEl.height);
+  const sx = (imgEl.width - s)/2, sy = (imgEl.height - s)/2;
+  ctx.drawImage(imgEl, sx, sy, s, s, 0, 0, size, size);
+  return cv.toDataURL('image/png');
+}
+
+/* ==================== 预览 ==================== */
+function renderAll(){
+  const url = makeTexture(texSize);
+  if(!url) return;
+  // 贴图预览
+  const cv = document.getElementById('pixCv');
+  cv.width = texSize; cv.height = texSize;
+  const c = cv.getContext('2d');
+  c.imageSmoothingEnabled = false;
+  const im = new Image();
+  im.onload = ()=>{
+    c.clearRect(0,0,texSize,texSize);
+    c.drawImage(im,0,0);
+  };
+  im.src = url;
+  // 立方体三个面
+  ['top','front','right'].forEach(k=>{
+    document.querySelector('.cube .'+k).style.backgroundImage = `url(${url})`;
+  });
+}
+
+/* ==================== 成就开关 ==================== */
+function toggleAdv(){
+  advOn = !advOn;
+  document.getElementById('advTgl').classList.toggle('on', advOn);
+  document.getElementById('advFields').classList.toggle('on', advOn);
+}
+
+/* ==================== 进度 ==================== */
+function setProg(pct, text){
+  document.getElementById('pfill').style.width = pct+'%';
+  document.getElementById('pnum').textContent = pct+'%';
+  document.getElementById('ptext').textContent = text;
+}
+const sleep = ms => new Promise(r=>setTimeout(r, ms));
+
+/* ==================== 模式切换 ==================== */
+let mode = 'cover';   // cover | newblock
+document.getElementById('modeSeg').addEventListener('click', e=>{
+  const b = e.target.closest('button'); if(!b) return;
+  document.querySelectorAll('#modeSeg button').forEach(x=>x.classList.remove('on'));
+  b.classList.add('on');
+  mode = b.dataset.mode;
+  const isNew = mode === 'newblock';
+  document.getElementById('newBlockFields').style.display = isNew ? '' : 'none';
+  document.getElementById('coverFields').style.display = isNew ? 'none' : '';
+  document.getElementById('step2Title').textContent = isNew ? '定义你的新方块' : '让它变成什么';
+  document.getElementById('modeNote').innerHTML = isNew
+    ? '<b>新方块模式：</b>生成「行为包 + 资源包」，做一个游戏里原本不存在的方块。<b>仅基岩版可用。</b>'
+    : '<b>覆盖模式：</b>把原版某个方块/物品的贴图换掉，只生成资源包。Java 和基岩都能用。';
+  document.getElementById('goBtn').textContent = isNew ? '⚙️ 生成新方块附加包' : '⚙️ 生成资源包';
+  document.getElementById('dlPack').textContent = isNew ? '⬇ 下载新方块附加包' : '⬇ 下载资源包';
+  document.getElementById('advCard').style.display = isNew ? 'none' : '';
+  document.getElementById('step4Num').textContent = isNew ? '3' : '4';
+  document.getElementById('result').classList.remove('on');
+});
+
+/* ==================== UUID ==================== */
+function genUUID(){
+  return 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g,c=>{
+    const r = Math.random()*16|0;
+    return (c==='x'?r:(r&0x3|0x8)).toString(16);
+  });
+}
+
+/* ==================== 打包：新方块（基岩版双包） ==================== */
+async function buildNewBlock(pngBytes, iconBytes, dataURL){
+  const ns = (document.getElementById('nbNs').value||'myaddon').replace(/[^a-z0-9_]/gi,'').toLowerCase() || 'myaddon';
+  const bid = (document.getElementById('nbId').value||'my_block').replace(/[^a-z0-9_]/gi,'').toLowerCase() || 'my_block';
+  const bname = document.getElementById('nbName').value || '我的方块';
+  const cat = document.getElementById('nbCat').value;
+  const hard = parseFloat(document.getElementById('nbHard').value) || 1.5;
+  let light = parseInt(document.getElementById('nbLight').value) || 0;
+  light = Math.max(0, Math.min(15, light));
+
+  const enc = new TextEncoder();
+  const bpUuid = genUUID(), bpModUuid = genUUID();
+  const rpUuid = genUUID(), rpModUuid = genUUID();
+  const BP = 'MyBlock_BP', RP = 'MyBlock_RP';
+
+  // ===== 行为包 =====
+  setProg(50,'生成行为包（方块定义）…'); await sleep(360);
+
+  const bpManifest = {
+    format_version: 2,
+    header: {
+      name: bname + ' · 行为包',
+      description: '自定义方块：' + bname,
+      uuid: bpUuid,
+      version: [1,0,0],
+      min_engine_version: [1,21,0]
+    },
+    modules: [{
+      type: 'data',
+      uuid: bpModUuid,
+      version: [1,0,0]
+    }],
+    dependencies: [{ uuid: rpUuid, version: [1,0,0] }]
+  };
+
+  const blockDef = {
+    format_version: '1.21.80',
+    'minecraft:block': {
+      description: {
+        identifier: `${ns}:${bid}`,
+        menu_category: { category: cat }
+      },
+      components: {
+        'minecraft:geometry': 'minecraft:geometry.full_block',
+        'minecraft:material_instances': {
+          '*': { texture: bid, render_method: 'opaque' }
+        },
+        'minecraft:destructible_by_mining': { seconds_to_destroy: hard },
+        'minecraft:destructible_by_explosion': { explosion_resistance: 6 },
+        'minecraft:light_emission': light,
+        'minecraft:map_color': '#8a8a8a',
+        'minecraft:loot': `loot_tables/blocks/${bid}.json`
+      }
+    }
+  };
+
+  // 掉落自己（挖了会掉一个自己）
+  const lootTable = {
+    pools: [{
+      rolls: 1,
+      entries: [{ type: 'item', name: `${ns}:${bid}`, weight: 1 }]
+    }]
+  };
+
+  // ===== 资源包 =====
+  setProg(66,'生成资源包（贴图与名称）…'); await sleep(360);
+
+  const rpManifest = {
+    format_version: 2,
+    header: {
+      name: bname + ' · 资源包',
+      description: '自定义方块贴图：' + bname,
+      uuid: rpUuid,
+      version: [1,0,0],
+      min_engine_version: [1,21,0]
+    },
+    modules: [{
+      type: 'resources',
+      uuid: rpModUuid,
+      version: [1,0,0]
+    }]
+  };
+
+  const terrainTex = {
+    resource_pack_name: 'myaddon',
+    texture_name: 'atlas.terrain',
+    padding: 8,
+    num_mip_levels: 4,
+    texture_data: {
+      [bid]: { textures: `textures/blocks/${bid}` }
+    }
+  };
+
+  const langZh = `tile.${ns}:${bid}.name=${bname}\n`;
+  const langEn = `tile.${ns}:${bid}.name=${bname}\n`;
+
+  // ===== 打包成 .mcaddon（内含 BP + RP 两个文件夹）=====
+  setProg(80,'打包 mcaddon…'); await sleep(380);
+
+  const files = [
+    // 行为包
+    {name:`${BP}/manifest.json`, data: enc.encode(JSON.stringify(bpManifest,null,2))},
+    {name:`${BP}/blocks/${bid}.json`, data: enc.encode(JSON.stringify(blockDef,null,2))},
+    {name:`${BP}/loot_tables/blocks/${bid}.json`, data: enc.encode(JSON.stringify(lootTable,null,2))},
+    {name:`${BP}/pack_icon.png`, data: iconBytes},
+    // 资源包
+    {name:`${RP}/manifest.json`, data: enc.encode(JSON.stringify(rpManifest,null,2))},
+    {name:`${RP}/textures/terrain_texture.json`, data: enc.encode(JSON.stringify(terrainTex,null,2))},
+    {name:`${RP}/textures/blocks/${bid}.png`, data: pngBytes},
+    {name:`${RP}/texts/languages.json`, data: enc.encode(JSON.stringify(['zh_CN','en_US'],null,2))},
+    {name:`${RP}/texts/zh_CN.lang`, data: enc.encode(langZh)},
+    {name:`${RP}/texts/en_US.lang`, data: enc.encode(langEn)},
+    {name:`${RP}/pack_icon.png`, data: iconBytes},
+  ];
+
+  packBlob = makeZip(files);
+  return { bid, bname, ns };
+}
+
+/* ==================== 打包 ==================== */
+async function build(){
+  if(!imgEl){ alert('先选一张图片'); return; }
+  const btn = document.getElementById('goBtn');
+  btn.disabled = true;
+  document.getElementById('result').classList.remove('on');
+  const prog = document.getElementById('prog');
+  prog.classList.add('on');
+
+  // ===== 新方块模式：走独立分支 =====
+  if(mode === 'newblock'){
+    try{
+      setProg(8,'读取图片…'); await sleep(240);
+      setProg(24,`缩放到 ${texSize}×${texSize}…`); await sleep(300);
+      const dataURL = makeTexture(texSize);
+      if(!dataURL) throw new Error('生成贴图失败');
+      const pngBytes = await dataURLtoBytes(dataURL);
+      const iconBytes = await dataURLtoBytes(makeTexture(64));
+
+      const info = await buildNewBlock(pngBytes, iconBytes, dataURL);
+
+      setProg(100,'完成！'); await sleep(320);
+      prog.classList.remove('on');
+
+      const packURL = URL.createObjectURL(packBlob);
+      const dlPack = document.getElementById('dlPack');
+      dlPack.href = packURL;
+      dlPack.download = `${info.bname}_新方块.mcaddon`;
+      document.getElementById('dlData').style.display = 'none';
+
+      document.getElementById('rtext').textContent =
+        `已生成「${info.bname}」新方块附加包（${info.ns}:${info.bid}）：行为包 + 资源包已打进一个 mcaddon。`;
+
+      document.getElementById('howto').innerHTML =
+        `<b>怎么用（仅基岩版）：</b><br>
+         ① 把 <code>.mcaddon</code> 直接双击/点击打开，游戏会自动导入<br>
+         ② 也可以解压后，把 <code>MyBlock_BP</code> 放进 <code>behavior_packs</code>、<code>MyBlock_RP</code> 放进 <code>resourcepacks</code><br>
+         ③ 创建世界时，<b>两边都要启用</b>（行为包 + 资源包），少一个方块就显示不出来<br>
+         ④ 进游戏后打开创造模式物品栏 → <b>建筑</b>分类，就能找到「${info.bname}」<br>
+         ⑤ 拿到指令：<code>/give @s ${info.ns}:${info.bid}</code>`;
+
+      document.getElementById('result').classList.add('on');
+    }catch(err){
+      console.error(err);
+      setProg(0,'出错了：'+err.message);
+      alert('生成失败：'+err.message);
+    }finally{
+      btn.disabled = false;
+    }
+    return;
+  }
+
+  const target = document.getElementById('target').value;
+  const tInfo = TARGETS.find(t=>t.id===target);
+  const packName = 'my_pack';
+
+  try{
+    // —— 1 读取
+    setProg(8,'读取图片…'); await sleep(260);
+    // —— 2 缩放
+    setProg(24,`缩放到 ${texSize}×${texSize}…`); await sleep(320);
+    const dataURL = makeTexture(texSize);
+    if(!dataURL) throw new Error('生成贴图失败');
+    const pngBytes = await dataURLtoBytes(dataURL);
+
+    // —— 3 pack.mcmeta（26.x 用新格式号，也兼容 min/max_format 写法）
+    setProg(42,'写入 pack.mcmeta…'); await sleep(300);
+    const fmt = PACK_FORMATS[document.getElementById('verSel').value] || PACK_FORMATS['26.4'];
+    const mcmeta = {
+      pack: {
+        pack_format: fmt.res,
+        description: '由 MC 资源包工坊生成 · ' + tInfo.label
+      }
+    };
+    const mcmetaBytes = new TextEncoder().encode(JSON.stringify(mcmeta,null,2));
+
+    // —— 4 纹理
+    setProg(58,'写入纹理文件…'); await sleep(320);
+    const texPath = tInfo.type==='block'
+      ? `assets/minecraft/textures/block/${target}.png`
+      : `assets/minecraft/textures/item/${target}.png`;
+
+    // 小图标 pack.png（用 64 版本做封面）
+    const iconURL = makeTexture(64);
+    const iconBytes = await dataURLtoBytes(iconURL);
+
+    const files = [
+      {name:'pack.mcmeta', data: mcmetaBytes},
+      {name:'pack.png', data: iconBytes},
+      {name:texPath, data: pngBytes}
+    ];
+
+    // —— 5 成就
+    let hasAdv = false;
+    if(advOn){
+      setProg(72,'生成成就数据包…'); await sleep(340);
+      hasAdv = true;
+    }
+
+    // —— 6 压缩
+    setProg(86,'打包中…'); await sleep(360);
+    packBlob = makeZip(files);
+
+    if(hasAdv){
+      const advId = (document.getElementById('advId').value||'my_first_achievement')
+        .replace(/[^a-zA-Z0-9_]/g,'_') || 'my_first_achievement';
+      const advName = document.getElementById('advName').value || '我的成就';
+      const advDesc = document.getElementById('advDesc').value || '这是我做的成就';
+      const advIcon = (document.getElementById('advIcon').value||'minecraft:diamond').trim();
+      const advFrame = document.getElementById('advFrame').value;
+
+      // 图标字段：1.21.5+ 用 id，更早用 item
+      const verKey = document.getElementById('verSel').value;
+      const useIdField = !(verKey === '1.20.1' || verKey === '1.21.4');
+      const iconObj = useIdField ? { id: advIcon } : { item: advIcon };
+
+      const advJson = {
+        display: {
+          icon: iconObj,
+          title: advName,
+          description: advDesc,
+          frame: advFrame,
+          show_toast: true,
+          announce_to_chat: true,
+          hidden: false
+        },
+        criteria: {
+          trigger: { trigger: 'minecraft:impossible' }
+        }
+      };
+      const advBytes = new TextEncoder().encode(JSON.stringify(advJson,null,2));
+      const dpMeta = new TextEncoder().encode(JSON.stringify({
+        pack:{ pack_format: fmt.data, description: '成就数据包 · ' + advName }
+      },null,2));
+
+      dataBlob = makeZip([
+        {name:'pack.mcmeta', data: dpMeta},
+        {name:`data/${packName}/advancement/${advId}.json`, data: advBytes}
+      ]);
+    }
+
+    // —— 7 完成
+    setProg(100,'完成 ✓'); await sleep(280);
+
+    // 显示下载
+    const packURL = URL.createObjectURL(packBlob);
+    const dlPack = document.getElementById('dlPack');
+    dlPack.href = packURL;
+    dlPack.download = `MC资源包_${tInfo.label}.zip`;
+
+    const dlData = document.getElementById('dlData');
+    if(hasAdv){
+      dlData.style.display = '';
+      dlData.href = URL.createObjectURL(dataBlob);
+      dlData.download = '成就数据包.zip';
+    } else {
+      dlData.style.display = 'none';
+    }
+
+    document.getElementById('rtext').textContent =
+      hasAdv
+        ? `已生成「${tInfo.label}」贴图资源包 + 一个自定义成就数据包。`
+        : `已生成「${tInfo.label}」贴图资源包。`;
+
+    document.getElementById('howto').innerHTML = hasAdv
+      ? `<b>怎么装：</b><br>
+         ① 资源包 → 放进 <code>resourcepacks</code> 文件夹，游戏里启用<br>
+         ② 数据包 → 放进存档的 <code>datapacks</code> 文件夹，进世界后打 <code>/reload</code><br>
+         ③ 成就拿到手：<code>/advancement grant @s only my_pack:${(document.getElementById('advId').value||'my_first_achievement').replace(/[^a-zA-Z0-9_]/g,'_')}</code>`
+      : `<b>怎么装：</b>把 zip 放进 <code>resourcepacks</code> 文件夹（不要解压），游戏里「选项 → 资源包」启用。`;
+
+    document.getElementById('result').classList.add('on');
+
+  }catch(err){
+    console.error(err);
+    setProg(0,'出错了：'+err.message);
+    alert('生成失败：'+err.message);
+  }finally{
+    btn.disabled = false;
+  }
+}
+
+function dataURLtoBytes(dataURL){
+  return new Promise((res,rej)=>{
+    const b64 = dataURL.split(',')[1];
+    try{
+      const bin = atob(b64);
+      const arr = new Uint8Array(bin.length);
+      for(let i=0;i<bin.length;i++) arr[i] = bin.charCodeAt(i);
+      res(arr);
+    }catch(e){ rej(e); }
+  });
+}
+
+/* 立方体拖拽旋转 */
+(function(){
+  const cube = document.getElementById('cube');
+  let rx=-22, ry=-38, down=false, px=0, py=0;
+  const stage = document.querySelector('.cube-stage');
+  stage.addEventListener('pointerdown', e=>{ down=true; px=e.clientX; py=e.clientY; });
+  window.addEventListener('pointermove', e=>{
+    if(!down) return;
+    ry += (e.clientX-px)*0.6;
+    rx -= (e.clientY-py)*0.6;
+    rx = Math.max(-80, Math.min(80, rx));
+    px=e.clientX; py=e.clientY;
+    cube.style.transform = `rotateX(${rx}deg) rotateY(${ry}deg)`;
+  });
+  window.addEventListener('pointerup', ()=>{ down=false; });
+})();
+</script>
+</body>
+</html>
